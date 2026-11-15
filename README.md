@@ -1,5 +1,7 @@
 # LorryLedger (லாரி லெட்ஜர்)
 
+[![Tests](https://github.com/elavarasanQA29/Lorry-Booking-office-Ledger/actions/workflows/tests.yml/badge.svg)](https://github.com/elavarasanQA29/Lorry-Booking-office-Ledger/actions/workflows/tests.yml)
+
 A mobile-first ledger app for a lorry booking office: take parcel bookings through the day, load the lorry at 4 AM, and balance the cash drawer at night. Tamil first, English on a switch, and it keeps working with no internet.
 
 > This is the public, portfolio copy of an app built for a real booking office on the Trichy ⇄ Thanjavur route. The business name, shops, staff and phone numbers here are made up.
@@ -25,7 +27,7 @@ Also: shop, goods and staff lists (masters), pending dues, daily and monthly rep
 | Cloud backup (optional) | Supabase; rows sync by `uuid`, deletes stay deleted across phones |
 | Install | PWA (works offline, installs from the browser) and an Android APK through Capacitor |
 | Tests | Vitest (unit and integration), Playwright (end-to-end and API) |
-| CI | GitHub Actions builds a signed APK when a version tag is pushed |
+| CI | GitHub Actions runs the unit and Playwright tests on every push, and builds a signed APK when a version tag is pushed |
 
 ## Testing
 
@@ -42,7 +44,7 @@ The [`testing/`](testing/) folder holds written test cases and the Playwright co
 | State transition | [07-state-transition.md](testing/test-cases/07-state-transition.md) | [state-transition.spec.ts](testing/tests/state-transition.spec.ts) |
 | Reports and Tabhal | [08-reports-and-tabhal.md](testing/test-cases/08-reports-and-tabhal.md) | [reports-and-tabhal.spec.ts](testing/tests/reports-and-tabhal.spec.ts) |
 
-Six bugs were found and fixed this way; they are listed in [testing/README.md](testing/README.md).
+Eight bugs were found and fixed this way; they are listed in [testing/README.md](testing/README.md).
 
 ## Run it
 

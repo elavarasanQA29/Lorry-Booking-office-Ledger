@@ -1,0 +1,48 @@
+# Runs the unit tests and the whole Playwright suite on GitHub's servers on every push to main
+# and on every pull request. The Playwright HTML report is kept with each run for 14 days
+# (open the run under the Actions tab and download "playwright-report").
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            testing/package-lock.json
+
+      # The app's own packages: the Playwright tests start the app's Vite dev server themselves
+      - run: npm ci
+
+      - name: Unit and integration tests (Vitest)
+        run: npm test
+
+      - run: npm ci
+        working-directory: testing
+
+      - run: npx playwright install --with-deps chromium
+        working-directory: testing
+
+      - name: End-to-end and API tests (Playwright)
+        run: npm test
+        working-directory: testing
+
+      # Keep the report even when tests fail: that is when it is needed most
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: playwright-report
+          path: testing/playwright-report
+          retention-days: 14
