@@ -1,0 +1,33 @@
+<svg viewBox="0 0 760 200" xmlns="http://www.w3.org/2000/svg">
+  <!-- Report letterhead: truck mark + wordmark on white, so it prints cleanly -->
+  <rect width="760" height="200" fill="#FFFFFF"/>
+  <svg x="0" y="14" width="310" height="172" viewBox="0 0 360 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="headArc" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#991B1B"/>
+        <stop offset="50%" stop-color="#DC2626"/>
+        <stop offset="100%" stop-color="#F87171"/>
+      </linearGradient>
+    </defs>
+    <path d="M 64 148 C 50 122, 54 78, 82 48 C 112 16, 172 10, 232 24 C 268 32, 298 52, 312 72 C 292 66, 262 56, 226 52 C 176 48, 126 56, 104 80 C 86 100, 84 126, 92 148 Z" fill="url(#headArc)"/>
+    <path d="M 276 42 L 342 42 C 348 42, 350 45, 344 47 L 288 54 Z" fill="url(#headArc)"/>
+    <path d="M 284 62 L 354 65 C 362 65.5, 362 69, 354 71 L 292 78 Z" fill="url(#headArc)"/>
+    <path d="M 282 86 L 336 92 C 342 93, 342 96, 334 97 L 278 102 Z" fill="url(#headArc)"/>
+    <path d="M 206 66 L 278 74 L 270 154 L 208 148 Z" fill="#334155"/>
+    <path d="M 118 48 C 128 42, 172 44, 202 54 L 206 74 L 116 66 Z" fill="#E2E8F0"/>
+    <path d="M 112 66 L 206 72 L 204 78 L 110 72 Z" fill="#DC2626"/>
+    <path d="M 114 73 L 186 78 L 182 108 L 110 102 Z" fill="#1E3A8A"/>
+    <path d="M 122 76 L 144 78 L 136 104 L 116 102 Z" fill="#60A5FA" opacity="0.6"/>
+    <path d="M 110 102 L 184 107 L 200 108 L 196 150 L 176 150 L 174 130 C 174 122, 146 122, 144 132 L 144 148 L 104 145 L 106 112 Z" fill="#E2E8F0"/>
+    <path d="M 118 112 L 172 116 L 168 148 L 116 144 Z" fill="#0F172A" stroke="#CBD5E1" stroke-width="2.5"/>
+    <rect x="135" y="123" width="20" height="10" rx="2" fill="#DC2626"/>
+    <path d="M 100 144 L 188 150 L 185 158 C 185 160, 98 156, 98 152 Z" fill="#475569"/>
+    <ellipse cx="118" cy="154" rx="16" ry="19" fill="#020617"/>
+    <ellipse cx="118" cy="154" rx="10" ry="12" fill="#E2E8F0"/>
+    <circle cx="118" cy="154" r="4" fill="#020617"/>
+    <ellipse cx="184" cy="157" rx="9" ry="13" fill="#020617"/>
+  </svg>
+  <text x="330" y="108" font-family="Arial, Helvetica, sans-serif" font-size="68" font-weight="800" fill="#0F1E3D">LorryLedger</text>
+  <text x="333" y="146" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="600" letter-spacing="2" fill="#B91C1C">DAILY FREIGHT LEDGER</text>
+  <text x="333" y="172" font-family="Arial, Helvetica, sans-serif" font-size="15" letter-spacing="1.5" fill="#64748B">TRICHY ⇄ THANJAVUR · DEMO DATA</text>
+</svg>

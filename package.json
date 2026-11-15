@@ -1,0 +1,49 @@
+{
+  "name": "lorry-ledger",
+  "private": true,
+  "version": "2.3.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "generate:pwa-icons": "node scripts/generate-pwa-icons.mjs",
+    "build:apk": "npm run build && npx cap sync android && cd android && .\\gradlew.bat assembleDebug && cd .. && node -e \"const fs = require('fs'); const pkg = require('./package.json'); const v = 'v' + pkg.version.split('.')[0]; fs.copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', 'LorryLedger.apk'); fs.copyFileSync('android/app/build/outputs/apk/debug/app-debug.apk', `LorryLedger_${v}.apk`);\""
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.5.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/browser": "^8.0.5",
+    "@capacitor/cli": "^8.5.3",
+    "@capacitor/core": "^8.5.3",
+    "@capacitor/filesystem": "^8.1.4",
+    "@capacitor/share": "^8.0.3",
+    "@capgo/capacitor-printer": "^8.1.8",
+    "@capgo/capacitor-speech-recognition": "^8.4.3",
+    "@fontsource-variable/anek-tamil": "^5.3.0",
+    "@supabase/supabase-js": "^2.117.3",
+    "canvas-confetti": "^1.9.4",
+    "dexie": "^4.0.11",
+    "dexie-react-hooks": "^1.1.7",
+    "lucide-react": "^1.16.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/canvas-confetti": "^1.9.0",
+    "@types/node": "^22.13.0",
+    "@types/react": "^19.0.8",
+    "@types/react-dom": "^19.0.3",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "fake-indexeddb": "^6.2.5",
+    "postcss": "^8.5.1",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^3.4.17",
+    "typescript": "~5.7.2",
+    "vite": "^6.1.0",
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.0.3"
+  }
+}

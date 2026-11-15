@@ -1,0 +1,18 @@
+node_modules
+dist
+*.tsbuildinfo
+*.local
+.env
+.DS_Store
+
+# Signing keys must never be committed
+*.p12
+*.jks
+*.keystore
+
+# Downloaded or built app files
+*.apk
+release/
+
+# Local assistant settings
+.claude/

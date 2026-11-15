@@ -1,0 +1,129 @@
+# Builds a signed release APK on GitHub's servers whenever a version tag (like v2.1.0) is pushed,
+# and attaches it to a GitHub Release for that tag. Normal pushes don't build anything.
+#   git tag v2.1.0
+#   git push origin v2.1.0
+#
+# Every build is signed with the same permanent key, so a new APK installs over the old one
+# without uninstalling (which would wipe the phone's offline data). The key never goes in the repo;
+# it lives in two secrets under Settings -> Secrets and variables -> Actions:
+#   ANDROID_KEYSTORE_BASE64    the .p12 key file, base64-encoded
+#   ANDROID_KEYSTORE_PASSWORD  the password chosen when the key file was made
+# Keep a backup of the key file and password: without them, the next update needs an uninstall.
+name: Build APK
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # needed to create the Release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - run: npm ci
+
+      # Cloud sync keys: add them under Settings -> Secrets and variables -> Actions. Without
+      # them the app has no backup and no sign-in, and keeps everything on the phone.
+      - run: npm run build
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # The android/ folder isn't in the repo, so create it fresh each run.
+      - run: npx cap add android
+      - run: npx cap sync android
+
+      # Voice input: the microphone permission comes from the speech plugin, but since
+      # Android 11 an app can't see the phone's speech recogniser unless it says it looks for one.
+      - name: Let the app find the phone's speech recogniser
+        run: |
+          sed -i 's#</manifest>#    <queries>\n        <intent>\n            <action android:name="android.speech.RecognitionService" />\n        </intent>\n    </queries>\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -A4 "<queries>" android/app/src/main/AndroidManifest.xml
+
+      # Google sign-in: after Google, the phone's browser goes to
+      # com.lorryledger.demo://login-callback, and this tells Android to open the app for it
+      # (src/lib/auth.ts). The app's one activity is the only </activity> in the manifest.
+      - name: Let Google sign-in come back to the app
+        run: |
+          sed -i 's#</activity>#    <intent-filter>\n                <action android:name="android.intent.action.VIEW" />\n                <category android:name="android.intent.category.DEFAULT" />\n                <category android:name="android.intent.category.BROWSABLE" />\n                <data android:scheme="com.lorryledger.demo" android:host="login-callback" />\n            </intent-filter>\n        </activity>#' android/app/src/main/AndroidManifest.xml
+          grep -B2 -A6 'android:scheme="com.lorryledger.demo"' android/app/src/main/AndroidManifest.xml
+
+      # Stamp the tag into the app: versionName shows in Android's app info (v2.1.0 -> 2.1.0),
+      # versionCode must go up with every build so Android accepts it as an update.
+      - name: Set app version from tag
+        run: |
+          sed -i "s/versionCode 1$/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"1.0\"/versionName \"${GITHUB_REF_NAME#v}\"/" android/app/build.gradle
+          grep -E "versionCode|versionName" android/app/build.gradle
+
+      # Turn the key secret back into a file, outside the project folder (RUNNER_TEMP is wiped after the run).
+      - name: Restore signing key
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ] || [ -z "$ANDROID_KEYSTORE_PASSWORD" ]; then
+            echo "::error::The ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets must both be set (see the top of build-apk.yml)."
+            exit 1
+          fi
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/ledger-release.p12"
+
+      # Tell Gradle to sign release builds with that key. Adding a second android { } block at the
+      # end of build.gradle merges into the first one; the values are read when Gradle runs.
+      - name: Use signing key for release builds
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv('ANDROID_KEYSTORE_FILE'))
+                      storeType 'pkcs12'
+                      storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                      keyAlias 'lorryledger'
+                      keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+
+      - name: Assemble signed release APK
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_FILE: ${{ runner.temp }}/ledger-release.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          mv app/build/outputs/apk/release/app-release.apk "../LorryLedger-${GITHUB_REF_NAME}.apk"
+
+      # Fails the run if the APK isn't signed, and prints the key's fingerprint:
+      # the SHA-256 line should be identical in every run's log.
+      - name: Check APK signature
+        run: |
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          "$APKSIGNER" verify --print-certs "LorryLedger-${GITHUB_REF_NAME}.apk"
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: LorryLedger-${{ github.ref_name }}.apk
+          generate_release_notes: true

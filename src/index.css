@@ -1,0 +1,477 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    /* The dock floats: its own height, the gap under it, and the room it needs in all */
+    --dock-h: 64px;
+    --dock-gap: 10px;
+    --nav-h: calc(var(--dock-h) + var(--dock-gap) + 8px);
+    --safe-b: env(safe-area-inset-bottom, 0px);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  html, body {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    overscroll-behavior-y: none;
+  }
+
+  body {
+    /* Tamil vowel signs sit above and below the line, so it needs more leading than Latin */
+    line-height: 1.5;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The page is locked against text selection, but typing fields must stay editable */
+  input, textarea {
+    user-select: text;
+  }
+
+  input::placeholder {
+    color: theme('colors.ink.400');
+    font-weight: 500;
+    opacity: 1;
+  }
+
+  :focus-visible {
+    outline: 2px solid theme('colors.pen.500');
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Anything pressable gives a little under the thumb */
+  .press {
+    transition:
+      transform 140ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease,
+      box-shadow 160ms ease;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+
+  .btn {
+    @apply press inline-flex min-h-[52px] select-none items-center justify-center gap-2 rounded-2xl px-5 text-[16px] font-bold;
+  }
+  .btn-primary {
+    @apply bg-pen-600 text-white shadow-action hover:bg-pen-700;
+  }
+  .btn-quiet {
+    @apply bg-paper-200 text-ink-700 hover:bg-paper-300;
+  }
+  .btn-danger {
+    @apply bg-kumkum-600 text-white hover:bg-kumkum-700;
+  }
+
+  .icon-btn {
+    @apply press inline-flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-full text-ink-600 hover:bg-paper-200;
+  }
+
+  .field {
+    @apply min-h-[56px] w-full rounded-2xl border border-paper-300 bg-paper-50 px-4 text-[17px] font-semibold text-ink;
+    text-overflow: ellipsis;
+    transition: border-color 160ms ease, box-shadow 160ms ease;
+  }
+  .field:focus {
+    outline: none;
+    border-color: theme('colors.pen.500');
+    box-shadow: 0 0 0 4px rgba(53, 85, 200, 0.16);
+  }
+  .field[aria-invalid='true'] {
+    border-color: theme('colors.kumkum.500');
+    box-shadow: 0 0 0 4px rgba(216, 71, 45, 0.14);
+  }
+
+  .label {
+    @apply mb-1.5 block text-[14px] font-semibold text-ink-600;
+  }
+
+  .chip {
+    @apply press inline-flex min-h-[44px] select-none items-center justify-center gap-1.5 rounded-full border border-paper-300 bg-paper-50 px-4 text-[15px] font-semibold text-ink-700;
+  }
+  .chip[aria-pressed='true'],
+  .chip[aria-checked='true'] {
+    @apply border-pen-600 bg-pen-600 text-white;
+  }
+
+  /* A choice tile: destination towns, expense categories */
+  .tile {
+    @apply press flex select-none flex-col items-center justify-center rounded-2xl border border-paper-300 bg-paper-50 text-ink-700;
+  }
+  .tile[aria-checked='true'] {
+    @apply border-pen-600 bg-pen-600 text-white shadow-action;
+  }
+
+  .step-num {
+    @apply inline-flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-ink text-[14px] font-extrabold text-paper-50;
+  }
+
+  /* Report tables are ruled, so a printed page reads across like the trip sheet */
+  .report-grid {
+    @apply w-full border-collapse text-[14px];
+  }
+  .report-grid th,
+  .report-grid td {
+    @apply border border-paper-300 px-2 py-1.5 text-left align-top;
+  }
+  .report-grid th {
+    @apply bg-paper-200 font-bold text-ink-700;
+  }
+  .report-grid tfoot td {
+    @apply bg-paper-100 font-extrabold;
+  }
+  .report-grid .num {
+    @apply whitespace-nowrap text-right;
+  }
+
+  /* ---------- The ledger page ---------- */
+
+  .ledger {
+    position: relative;
+    background-color: theme('colors.paper.50');
+  }
+  .ledger-row {
+    border-bottom: 1px solid theme('colors.pen.200');
+  }
+  .ledger-row:last-child {
+    border-bottom: 0;
+  }
+
+  /* Rubber stamp for a paid entry */
+  .stamp {
+    @apply inline-flex items-center gap-1.5 rounded-lg border-2 border-current px-2.5 py-1 text-[13.5px] font-extrabold text-leaf-700;
+    background-color: rgba(43, 149, 88, 0.07);
+    transform: rotate(-2.5deg);
+    letter-spacing: 0.01em;
+  }
+  .stamp-in {
+    animation: stamp-in 260ms var(--ease-out) both;
+  }
+
+  /* Highlighter stroke under an amount that is still to be collected */
+  .highlight {
+    padding: 0 6px;
+    margin: 0 -6px;
+    border-radius: 4px;
+    background: linear-gradient(to top, theme('colors.marigold.200') 58%, transparent 58%);
+  }
+
+  /* Perforation between the settlement lines and the total */
+  .tear {
+    position: relative;
+    border-top: 2px dashed theme('colors.paper.300');
+  }
+  .tear::before,
+  .tear::after {
+    content: '';
+    position: absolute;
+    top: -11px;
+    width: 20px;
+    height: 20px;
+    border-radius: 9999px;
+    background: theme('colors.paper.DEFAULT');
+    box-shadow: inset 0 0 0 1px theme('colors.paper.300');
+  }
+  .tear::before {
+    left: -11px;
+  }
+  .tear::after {
+    right: -11px;
+  }
+
+  /* ---------- Bottom sheet ---------- */
+
+  .sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(18, 24, 42, 0.5);
+    opacity: 0;
+    transition: opacity 220ms ease;
+  }
+  .sheet-backdrop[data-open='true'] {
+    opacity: 1;
+  }
+  .sheet-panel {
+    transform: translateY(100%);
+    transition: transform 220ms var(--ease-drawer);
+  }
+  .sheet-panel[data-open='true'] {
+    transform: translateY(0);
+    transition-duration: 380ms;
+  }
+
+  /* ---------- Dock ---------- */
+
+  /* Ink-dark in daylight so it reads against paper and against the bars it floats over;
+     at night it is the lightest surface on the page instead */
+  .dock {
+    background-color: rgb(21 27 46);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 2px 6px rgb(18 24 42 / 0.22),
+      0 16px 32px -12px rgb(18 24 42 / 0.6);
+  }
+  .dark .dock {
+    background-color: rgb(var(--paper-200));
+    box-shadow:
+      inset 0 0 0 1px rgb(var(--paper-400) / 0.45),
+      0 16px 32px -12px rgb(0 0 0 / 0.8);
+  }
+  .dock-marker {
+    transition: transform 300ms var(--ease-drawer);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.2),
+      0 6px 14px -6px rgb(var(--action-glow) / 0.7);
+  }
+
+  /* ---------- Toast ---------- */
+
+  .toast {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+    transition: opacity 160ms ease, transform 160ms var(--ease-out);
+  }
+  .toast[data-open='true'] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    transition-duration: 260ms;
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbar for chip rows */
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .screen-in {
+    animation: screen-in 140ms ease-out both;
+  }
+  .pop {
+    animation: pop 260ms var(--ease-out) both;
+  }
+}
+
+/* Opacity only: a transform on the screen would re-anchor the fixed bars inside it */
+@keyframes screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.45);
+  }
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: rotate(-10deg) scale(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press:active {
+    transform: none;
+  }
+  .screen-in,
+  .pop,
+  .stamp-in {
+    animation: none;
+  }
+  .dock-marker {
+    transition: none;
+  }
+  .sheet-panel,
+  .sheet-panel[data-open='true'],
+  .toast,
+  .toast[data-open='true'] {
+    transition: opacity 160ms ease;
+    transform: none;
+  }
+  .sheet-panel {
+    opacity: 0;
+  }
+  .sheet-panel[data-open='true'] {
+    opacity: 1;
+  }
+}
+
+@layer base {
+  :root {
+    --paper-50: 255 253 248;
+    --paper-100: 250 246 236;
+    --paper-200: 240 233 218;
+    --paper-300: 227 217 197;
+    --paper-400: 205 191 165;
+    --paper-500: 168 154 128;
+    --paper-default: 245 239 227;
+    --ink-300: 181 186 203;
+    --ink-400: 110 118 142;
+    --ink-500: 89 97 122;
+    --ink-600: 74 82 105;
+    --ink-700: 51 59 82;
+    --ink-800: 27 34 54;
+    --ink-900: 18 24 42;
+    --ink-default: 27 34 54;
+    --pen-50: 238 242 253;
+    --pen-100: 221 229 250;
+    --pen-200: 191 205 245;
+    --pen-300: 147 169 236;
+    --pen-500: 53 85 200;
+    --pen-600: 36 67 174;
+    --pen-700: 28 54 143;
+    --pen-800: 23 43 114;
+    --pen-900: 18 32 86;
+    --marigold-50: 255 247 221;
+    --marigold-100: 255 236 176;
+    --marigold-200: 255 223 128;
+    --marigold-300: 253 203 69;
+    --marigold-400: 246 181 30;
+    --marigold-500: 225 156 6;
+    --marigold-600: 185 122 4;
+    --marigold-700: 142 92 6;
+    --marigold-800: 107 69 8;
+    --marigold-900: 74 47 5;
+    --leaf-50: 233 246 238;
+    --leaf-100: 205 235 216;
+    --leaf-200: 163 217 184;
+    --leaf-500: 43 149 88;
+    --leaf-600: 31 124 71;
+    --leaf-700: 24 101 58;
+    --leaf-800: 19 79 46;
+    --kumkum-50: 253 239 235;
+    --kumkum-100: 250 217 209;
+    --kumkum-200: 243 179 165;
+    --kumkum-500: 216 71 45;
+    --kumkum-600: 190 55 32;
+    --kumkum-700: 156 44 25;
+    --kumkum-800: 122 35 20;
+    --shadow-tint: 74 58 28;
+    --action-glow: 28 54 143;
+  }
+  /* Night: the same notebook under a desk lamp. Blue-black surfaces that step up in
+     lightness as they come forward, paper-coloured ink, and the pen stays blue. */
+  .dark {
+    --paper-default: 15 19 28;
+    --paper-50: 24 30 44;
+    --paper-100: 29 36 52;
+    --paper-200: 38 46 65;
+    --paper-300: 52 61 84;
+    --paper-400: 77 88 115;
+    --paper-500: 112 123 151;
+    --ink-default: 242 236 223;
+    --ink-900: 251 247 238;
+    --ink-800: 242 236 223;
+    --ink-700: 220 217 209;
+    --ink-600: 192 194 202;
+    --ink-500: 162 168 184;
+    --ink-400: 138 145 165;
+    --ink-300: 90 99 128;
+    /* 50-300 are tints behind things, 600/700 are fills that carry white text,
+       800/900 are the pen as text on a dark surface */
+    --pen-50: 21 29 58;
+    --pen-100: 28 40 80;
+    --pen-200: 40 55 98;
+    --pen-300: 74 98 184;
+    --pen-500: 115 145 255;
+    --pen-600: 72 104 232;
+    --pen-700: 61 92 217;
+    --pen-800: 168 188 255;
+    --pen-900: 208 218 255;
+    --marigold-50: 42 33 16;
+    --marigold-100: 58 45 18;
+    --marigold-200: 94 74 30;
+    --marigold-300: 138 106 28;
+    --marigold-500: 235 170 30;
+    --marigold-600: 240 180 60;
+    --marigold-700: 245 196 105;
+    --marigold-800: 255 216 138;
+    --leaf-50: 16 38 26;
+    --leaf-100: 21 50 34;
+    --leaf-200: 43 106 71;
+    --leaf-500: 54 199 119;
+    --leaf-600: 47 181 107;
+    --leaf-700: 127 227 166;
+    --leaf-800: 169 238 196;
+    --kumkum-50: 43 22 19;
+    --kumkum-100: 59 28 23;
+    --kumkum-200: 154 66 52;
+    --kumkum-500: 242 106 80;
+    --kumkum-600: 207 65 41;
+    --kumkum-700: 255 156 138;
+    --kumkum-800: 255 185 172;
+    --shadow-tint: 0 0 0;
+    --action-glow: 60 92 230;
+  }
+
+  /* On a wide screen the page sits on something darker than itself, not lighter */
+  .dark body {
+    background-color: rgb(7 9 14);
+  }
+}
+
+@media print {
+  @page { margin: 12mm; }
+  html, body { overflow: visible !important; background: white !important; color: black !important; }
+  body > * { display: none !important; }
+  body > div:has(#ledger-report) { display: block !important; position: static !important; }
+  body > div:has(#ledger-report) .sheet-backdrop,
+  body > div:has(#ledger-report) .sheet-panel > :not(:last-child),
+  .report-controls { display: none !important; }
+  body > div:has(#ledger-report) .sheet-panel,
+  body > div:has(#ledger-report) .sheet-panel > div:last-child {
+    position: static !important; transform: none !important; opacity: 1 !important;
+    transition: none !important; animation: none !important;
+    overflow: visible !important; max-height: none !important; max-width: none !important;
+    padding: 0 !important; border-radius: 0 !important; box-shadow: none !important;
+    background: white !important; color: black !important;
+  }
+  #ledger-report, #ledger-report * { color: black !important; background: transparent !important; }
+  #ledger-report > header img { max-width: 300px; }
+  .report-table { overflow: visible !important; }
+  #ledger-report header, #ledger-report dl, #ledger-report tr { break-inside: avoid; }
+  /* On paper the table takes the page width; on the phone it scrolls sideways instead */
+  #ledger-report table { width: 100%; min-width: 0 !important; font-size: 10.5pt; }
+  #ledger-report th, #ledger-report td { border: 1px solid #000 !important; padding: 4px 6px; }
+  #ledger-report th, #ledger-report tfoot td {
+    background: #ececec !important;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+}
+
+@layer components {
+  .dark .field:focus { box-shadow: 0 0 0 4px rgb(var(--pen-500) / 0.22); }
+  .dark .sheet-backdrop { background: rgba(3, 5, 10, 0.68); }
+  .dark .btn-danger:hover { background-color: rgb(184 54 33); }
+  /* A solid cream disc is the brightest thing on a dark screen; the step number
+     only needs to be found, not to shout */
+  .dark .step-num {
+    background-color: rgb(var(--pen-100));
+    color: rgb(var(--pen-900));
+    box-shadow: inset 0 0 0 1px rgb(var(--pen-300) / 0.7);
+  }
+  .dark .stamp { background-color: rgb(var(--leaf-500) / 0.1); }
+  /* Shadows do nothing on a dark page, so raised surfaces get a faint top edge instead */
+  .dark .shadow-card,
+  .dark .shadow-lift {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 24px -14px rgb(0 0 0 / 0.6);
+  }
+}
