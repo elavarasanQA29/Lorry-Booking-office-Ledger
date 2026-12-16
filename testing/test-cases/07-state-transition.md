@@ -118,3 +118,11 @@ looks at whether a later night has already collected it.
 | ST-31 | Paid → Not paid | Delete the Driver Batta expense | "Paid" mark gone from the name |
 | ST-32 | Paid is per day | Pay the driver on 15 Oct; go to 16 Oct | Driver has no "Paid" mark on 16 Oct |
 | ST-33 | Paid mark follows the language | Pay the driver in English; switch the app to Tamil | The Tamil name still shows the paid mark (same person, either language) |
+
+## D. Cross-day collection and closing edge cases
+
+| ID | Transition | Steps | Expected result |
+|---|---|---|---|
+| ST-34 | Collected → editing locked | ST-05, return to 14 Oct Note; undo the collection in 15 Oct Accounts and return | Only the collected entry has no Edit, Delete or Mark Paid. All three return after undo. |
+| ST-35 | Closed → due collected later | ST-01, close 14 Oct; collect Siva on 15 Oct; view 14 Oct Note | Siva shows Collected 15 Oct, not To-Pay. Balaji still shows To-Pay. |
+| ST-36 | Expense deleted → day closed | Delete the ₹100 toll in section B, immediately close the day before Undo expires | No Undo on the locked day. Expense remains deleted and drawer remains ₹650. |

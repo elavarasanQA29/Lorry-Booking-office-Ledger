@@ -93,9 +93,12 @@ export const RuledNoteView: React.FC<Props> = ({
     null,
   );
   const [undoEntry, setUndoEntry] = useState<BookingEntry | null>(null);
+  // Once collected on another night, changing the original booking could
+  // duplicate its cash or leave a collection without a matching booking.
+  const canChange = (b: BookingEntry) => !dayClosed && !collectedOn.has(b.uuid ?? '');
   const busy = useRef(false);
   const remove = async () => {
-    if (!pendingDelete || pendingDelete.id === undefined || busy.current)
+    if (!pendingDelete || pendingDelete.id === undefined || !canChange(pendingDelete) || busy.current)
       return;
     busy.current = true;
     try {
@@ -160,7 +163,7 @@ export const RuledNoteView: React.FC<Props> = ({
     sender === translations.en.counterBooking;
 
   const handleTogglePaid = async (b: BookingEntry) => {
-    if (b.id === undefined || busy.current) return;
+    if (b.id === undefined || !canChange(b) || busy.current) return;
     busy.current = true;
     try {
       await onTogglePaymentStatus(b.id, b.paymentStatus);
@@ -337,6 +340,7 @@ export const RuledNoteView: React.FC<Props> = ({
         ) : (
           filteredBookings.map((b) => {
             const toPay = b.paymentStatus === 'TO_PAY';
+            const collectedNight = collectedOn.get(b.uuid ?? '');
             return (
               <article key={b.id} className="ledger-row flex">
                 {/* Margin: serial number, as written in the notebook */}
@@ -386,7 +390,11 @@ export const RuledNoteView: React.FC<Props> = ({
                     </span>
 
                     {/* 1-tap tick: To-Pay becomes Paid when the cash comes in (tap the stamp to undo) */}
-                    {dayClosed ? (
+                    {collectedNight ? (
+                      <span className="flex-shrink-0 rounded-full bg-leaf-50 px-3 py-1 text-[14px] font-extrabold text-leaf-700">
+                        {t.collectedBtn} {shortDate(collectedNight, lang)}
+                      </span>
+                    ) : dayClosed ? (
                       toPay ? (
                         <span className="flex-shrink-0 rounded-full bg-marigold-50 px-3 py-1 text-[14px] font-extrabold text-marigold-800">
                           {t.payToPay}
@@ -397,11 +405,6 @@ export const RuledNoteView: React.FC<Props> = ({
                           {t.paidStamp}
                         </span>
                       )
-                    ) : toPay && collectedOn.has(b.uuid ?? '') ? (
-                      // Collected on a later night; "Mark Paid" here would count it twice
-                      <span className="flex-shrink-0 rounded-full bg-leaf-50 px-3 py-1 text-[14px] font-extrabold text-leaf-700">
-                        {t.collectedBtn} {shortDate(collectedOn.get(b.uuid ?? '')!, lang)}
-                      </span>
                     ) : toPay ? (
                       <button
                         type="button"
@@ -429,7 +432,10 @@ export const RuledNoteView: React.FC<Props> = ({
 
                   {/* Edit and delete sit under the entry and say what they do, away
                       from the payment tick so a thumb aiming for one cannot hit the other */}
-                  {!dayClosed && (
+                  {collectedNight && !dayClosed && (
+                    <p className="pb-2 text-[13px] font-medium text-ink-600">{t.undoCollectionFirst}</p>
+                  )}
+                  {canChange(b) && (
                   <div className="-ml-2.5 mt-0.5 flex items-center gap-1">
                     <button
                       type="button"
@@ -498,7 +504,7 @@ export const RuledNoteView: React.FC<Props> = ({
           onDone={() => setUndoEntry(null)}
         />
       )}
-      {editingBooking && (
+      {editingBooking && canChange(editingBooking) && (
         <EditBookingModal
           booking={editingBooking}
           lang={lang}
@@ -509,7 +515,7 @@ export const RuledNoteView: React.FC<Props> = ({
         />
       )}
       <ConfirmSheet
-        open={pendingDelete !== null}
+        open={pendingDelete !== null && canChange(pendingDelete)}
         question={t.deleteConfirm}
         detail={
           pendingDelete

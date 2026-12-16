@@ -574,3 +574,58 @@ test.describe('State transition – a staff wage: Not paid ⇄ Paid @st', () => 
     await expect(tamilWages.getByRole('button', { name: /செல்வம்/ })).toContainText('கொடுத்தாச்சு');
   });
 });
+
+// Cross-day collection locks: one payment cannot be rewritten via another route.
+test.describe('State transition – collection and close-day edge cases @st @exploratory', () => {
+  test('ST-34 a collected booking cannot be edited or deleted until the collection is undone', async ({ page }) => {
+    await sivaCollectedOn15Oct(page);
+    await prevDay(page);
+    await goToTab(page, 'Note');
+    const entry = noteEntry(page, 'Siva Traders');
+    await expect(entry).toContainText('Collected 15 Oct');
+    for (const name of ['Edit', 'Delete', 'Mark Paid']) {
+      await expect(entry.getByRole('button', { name })).toHaveCount(0);
+    }
+    // A different booking on this open day remains editable.
+    await expect(noteEntry(page, 'Balaji Stores').getByRole('button', { name: 'Edit' })).toBeVisible();
+    await nextDay(page);
+    await goToTab(page, 'Accounts');
+    await settle.oldDuesCollected(page).getByRole('button', { name: 'Undo' }).click();
+    await expect(toast(page, 'Moved back to pending dues')).toBeVisible();
+    await prevDay(page);
+    await goToTab(page, 'Note');
+    for (const name of ['Edit', 'Delete', 'Mark Paid']) {
+      await expect(entry.getByRole('button', { name })).toBeVisible();
+    }
+  });
+
+  test('ST-35 closing the booking day does not hide the later collection date', async ({ page }) => {
+    await openOn14Oct(page);
+    await markNotPaid(page, 'Siva Traders');
+    await closeDay(page);
+    await nextDay(page);
+    await collectDue(page, 'Siva Traders');
+    await expect(toast(page, 'Due collected')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await prevDay(page);
+    await goToTab(page, 'Note');
+    const entry = noteEntry(page, 'Siva Traders');
+    await expect(entry).toContainText('Collected 15 Oct');
+    await expect(entry.getByText('To-Pay', { exact: true })).toHaveCount(0);
+    await expect(noteEntry(page, 'Balaji Stores').getByText('To-Pay', { exact: true })).toBeVisible();
+  });
+
+  test('ST-36 closing the day ends the chance to undo a deleted expense', async ({ page }) => {
+    await openBusinessDay(page);
+    await page.getByRole('listitem').filter({ hasText: 'Toll gate' }).getByRole('button', { name: 'Delete' }).click();
+    await confirmDialog(page, 'Delete this expense?').getByRole('button', { name: 'Delete' }).click();
+    const undo = page.getByRole('status').getByRole('button', { name: 'Undo' });
+    await expect(undo).toBeVisible();
+    await closeDay(page);
+    await expect(closedBanner(page)).toBeVisible();
+    // Check immediately, not after the undo bar's normal six-second timeout.
+    expect(await undo.count()).toBe(0);
+    await expect(accounts.expectedCash(page)).toHaveText('₹650');
+    expect(await readTable(page, 'expenses')).toHaveLength(0);
+  });
+});
