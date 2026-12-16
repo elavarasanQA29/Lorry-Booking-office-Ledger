@@ -91,6 +91,7 @@ export const ExpensesAndSettlement: React.FC<Props> = ({
     setConfirmDay(null);
     try {
       await onSetDayClosed(closed);
+      if (closed) setUndoExpense(null);
     } catch {
       toast(t.saveFailed);
     }
@@ -802,7 +803,7 @@ export const ExpensesAndSettlement: React.FC<Props> = ({
         />
       )}
 
-      {undoExpense && (
+      {!dayClosed && undoExpense && (
         <UndoBar
           message={`${categoryOf(undoExpense.category).label} · ${t.expenseDeleted}`}
           undoLabel={t.undoBtn}

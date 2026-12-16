@@ -83,3 +83,14 @@ All five were fixed on 15 Oct 2026; their checks now run as normal tests (no `te
 | OBS-01 | Language is not remembered (theme is). Fine if the owner only uses Tamil; confusing for anyone who switches. *Resolved: the app now remembers the language.* | EXP-17 |
 | OBS-02 | A hidden quantity is kept for Lump Sum loads and counted in Total Items. | EXP-07 |
 | OBS-03 | Phone numbers are not checked (letters, any length). | EP-18 |
+
+## Booking write recovery
+
+**BUG-12** · Automated in [booking-write-recovery.spec.ts](../tests/booking-write-recovery.spec.ts).
+Simulate a phone running out of space on its next new-shop write in a fresh browser profile.
+The app must commit the booking and the remembered shop together or neither at all.
+
+| ID | Steps | Expected result |
+|---|---|---|
+| RECOVERY-01 | Book 7 × ₹40 for a new shop; fail the shop write, then retry | First attempt shows an error and saves no booking. Retry saves only #1 for ₹280 and one shop. |
+| RECOVERY-02 | Edit an existing booking to use a new shop; fail the shop write, then retry | Original receiver is unchanged on failure. Retry updates the same booking once. |

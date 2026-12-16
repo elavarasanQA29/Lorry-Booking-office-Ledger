@@ -248,6 +248,7 @@ export const translations = {
     pendingCollectNote: 'வசூலானதைத் தொட்டால், அது இந்த நாளின் டிரைவர் ரொக்கத்தில் சேரும்:',
     pendingBadge: 'பாக்கி',
     collectedBtn: 'வசூலானது',
+    undoCollectionFirst: 'திருத்த அல்லது நீக்க, வசூலான நாளின் கணக்கில் முதலில் வசூலை ரத்து செய்யவும்.',
     // Staff wages
     paidToday: 'கொடுத்தாச்சு',
     payAgainQuestion: 'இன்று ஏற்கனவே கூலி கொடுத்தாச்சு. மீண்டும் கொடுக்கவா?',
@@ -558,6 +559,7 @@ export const translations = {
     pendingCollectNote: 'Tap Collected to add it to the driver cash for',
     pendingBadge: 'Pending',
     collectedBtn: 'Collected',
+    undoCollectionFirst: 'To edit or delete, undo this collection in Accounts on the collection date.',
     // Staff wages
     paidToday: 'Paid',
     payAgainQuestion: 'Already paid today. Pay again?',

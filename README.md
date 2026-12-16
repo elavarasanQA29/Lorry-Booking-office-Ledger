@@ -37,14 +37,14 @@ The [`testing/`](testing/) folder holds written test cases and the Playwright co
 |---|---|---|
 | Smoke | [01-smoke-test-cases.md](testing/test-cases/01-smoke-test-cases.md) | [smoke.spec.ts](testing/tests/smoke.spec.ts) |
 | API (cloud backup contract) | [02-api-test-cases.md](testing/test-cases/02-api-test-cases.md) | [api-sync.spec.ts](testing/tests/api-sync.spec.ts) against a mocked Supabase, [api-live.spec.ts](testing/tests/api-live.spec.ts) against a real one (opt-in) |
-| Exploratory | [03-exploratory-test-cases.md](testing/test-cases/03-exploratory-test-cases.md) | [exploratory.spec.ts](testing/tests/exploratory.spec.ts) |
+| Exploratory | [03-exploratory-test-cases.md](testing/test-cases/03-exploratory-test-cases.md) | [exploratory.spec.ts](testing/tests/exploratory.spec.ts), [booking-write-recovery.spec.ts](testing/tests/booking-write-recovery.spec.ts) |
 | Equivalence partitioning | [04-equivalence-partitioning.md](testing/test-cases/04-equivalence-partitioning.md) | [equivalence-partitioning.spec.ts](testing/tests/equivalence-partitioning.spec.ts) |
 | Boundary value analysis | [05-boundary-value-analysis.md](testing/test-cases/05-boundary-value-analysis.md) | [boundary-value-analysis.spec.ts](testing/tests/boundary-value-analysis.spec.ts) |
 | Decision table (night settlement) | [06-decision-table-settlement.md](testing/test-cases/06-decision-table-settlement.md) | [decision-table.spec.ts](testing/tests/decision-table.spec.ts) |
 | State transition | [07-state-transition.md](testing/test-cases/07-state-transition.md) | [state-transition.spec.ts](testing/tests/state-transition.spec.ts) |
 | Reports and Tabhal | [08-reports-and-tabhal.md](testing/test-cases/08-reports-and-tabhal.md) | [reports-and-tabhal.spec.ts](testing/tests/reports-and-tabhal.spec.ts) |
 
-Eight bugs were found and fixed this way; they are listed in [testing/README.md](testing/README.md).
+Bugs found and fixed through these tests are listed in [testing/README.md](testing/README.md).
 
 ## Run it
 

@@ -20,13 +20,14 @@ testing/
 │   ├── 04-equivalence-partitioning.md  partition tables + 23 cases
 │   ├── 05-boundary-value-analysis.md   boundary table + 18 cases
 │   ├── 06-decision-table-settlement.md 12 rules + 14 cases – the night cash drawer
-│   ├── 07-state-transition.md          3 state diagrams + 33 cases – dues, the day, wages
+│   ├── 07-state-transition.md          3 state diagrams + 36 cases – dues, the day, wages
 │   └── 08-reports-and-tabhal.md        33 cases – Tabhal, reports and CSV agree
 ├── tests/                              ← the Playwright code
 │   ├── smoke.spec.ts
 │   ├── api-sync.spec.ts                API contract, against a mocked Supabase
 │   ├── api-live.spec.ts                API against a real Supabase (opt-in)
 │   ├── exploratory.spec.ts
+│   ├── booking-write-recovery.spec.ts  failed saves, failed edits and safe retries
 │   ├── equivalence-partitioning.spec.ts
 │   ├── boundary-value-analysis.spec.ts
 │   ├── decision-table.spec.ts
@@ -114,7 +115,13 @@ BUG-01 to BUG-05 are fixed (15 Oct 2026); their checks now run as normal tests. 
 | BUG-06 | Major | A delete the cloud backup refuses (403) stays queued and stops every later sync before it pulls | Fixed (API-10) |
 | BUG-07 | Major | An old due collected on a later night is counted again if its shop is switched back to "Paid" on its own day | Fixed (ST-12: the switch is locked, "Collected 15 Oct") |
 | BUG-08 | Major | An old due collected on a later night is counted again if "Mark Paid" is tapped on its own day's Note | Fixed (ST-13: "Mark Paid" replaced by "Collected 15 Oct") |
+| BUG-09 | Major | Editing a collected booking to Paid counts the payment twice; deleting the booking leaves a collection without its source | Fixed (ST-34) |
+| BUG-10 | Minor | A closed day's Note shows To-Pay instead of a later collection date | Fixed (ST-35) |
+| BUG-11 | Major | Undo immediately after closing a day changes its locked cash balance | Fixed (ST-36) |
+| BUG-12 | Major | A failed shop write can leave behind a booking or edit despite the error message | Fixed (RECOVERY-01 and RECOVERY-02) |
 
 Details and steps to reproduce: BUG-01 to BUG-05 in
-[`test-cases/03-exploratory-test-cases.md`](test-cases/03-exploratory-test-cases.md), BUG-07 and BUG-08 in
+[`test-cases/03-exploratory-test-cases.md`](test-cases/03-exploratory-test-cases.md), BUG-07 to BUG-11 in
 [`test-cases/07-state-transition.md`](test-cases/07-state-transition.md).
+
+For BUG-12 see [booking write recovery](test-cases/03-exploratory-test-cases.md#booking-write-recovery).

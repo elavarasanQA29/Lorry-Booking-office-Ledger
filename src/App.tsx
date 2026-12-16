@@ -282,10 +282,14 @@ export function App({ account }: { account: Account | null }) {
     id: number,
     updated: Partial<BookingEntry>,
   ) => {
-    await db.bookings.update(id, updated);
-    const row = await db.bookings.get(id);
-    if (row?.uuid) pushRow('bookings', row.uuid).catch(() => setSyncState('error'));
-    if (row) uploadMasters(await rememberMasters(row)).catch(() => setSyncState('error'));
+    const { row, added } = await db.transaction('rw', db.bookings, db.receivers, db.goods, async () => {
+      await db.bookings.update(id, updated);
+      const row = await db.bookings.get(id);
+      if (!row) throw new Error('Booking no longer exists');
+      return { row, added: await rememberMasters(row) };
+    });
+    if (row.uuid) pushRow('bookings', row.uuid).catch(() => setSyncState('error'));
+    uploadMasters(added).catch(() => setSyncState('error'));
     toast(translations[lang].editSuccess);
     celebrate('edit');
   };
@@ -314,9 +318,14 @@ export function App({ account }: { account: Account | null }) {
     entry: Omit<BookingEntry, 'id' | 'serialNo' | 'createdAt'>,
   ) => {
     const uuid = (entry as BookingEntry).uuid || createUuid();
-    const nextSerial = await saveBooking({ ...entry, uuid });
+    // A failed save invites a retry. Never leave an extra booking behind when
+    // remembering a shop or goods fails. Cloud writes start only after commit.
+    const { nextSerial, added } = await db.transaction('rw', db.bookings, db.receivers, db.goods, async () => {
+      const nextSerial = await saveBooking({ ...entry, uuid });
+      return { nextSerial, added: await rememberMasters(entry) };
+    });
     pushRow('bookings', uuid).catch(() => setSyncState('error'));
-    uploadMasters(await rememberMasters(entry)).catch(() => setSyncState('error'));
+    uploadMasters(added).catch(() => setSyncState('error'));
     celebrate('booking');
 
     toast(
